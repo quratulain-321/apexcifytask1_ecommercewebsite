@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Status Update - ShopHub</title>
+  <style>
+    body { margin: 0; padding: 0; background: #f5f7fa; font-family: 'Segoe UI', sans-serif; }
+    .wrapper { max-width: 600px; margin: 2rem auto; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 16px rgba(0,0,0,0.08); }
+    .header { background: #0d6efd; color: #fff; padding: 2rem; text-align: center; }
+    .header h1 { margin: 0; font-size: 1.5rem; }
+    .header p { margin: 0.5rem 0 0; opacity: 0.85; }
+    .body { padding: 2rem; }
+    .status-box { background: #f0f6ff; border: 1px solid #cfe2ff; border-radius: 8px; padding: 1.25rem; margin: 1.5rem 0; text-align: center; }
+    .status-box .label { font-size: 0.8rem; color: #666; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+    .status-arrow { display: flex; align-items: center; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+    .status-badge { display: inline-block; padding: 0.4rem 1rem; border-radius: 100px; font-weight: 600; font-size: 0.9rem; }
+    .badge-old { background: #e9ecef; color: #495057; }
+    .badge-new { background: #0d6efd; color: #fff; }
+    .badge-delivered { background: #198754; color: #fff; }
+    .badge-shipped   { background: #0dcaf0; color: #000; }
+    .badge-cancelled { background: #dc3545; color: #fff; }
+    .arrow { color: #6c757d; font-size: 1.25rem; }
+    .order-info { border-top: 1px solid #eee; margin-top: 1.5rem; padding-top: 1.5rem; }
+    .order-info table { width: 100%; border-collapse: collapse; }
+    .order-info td { padding: 0.4rem 0; font-size: 0.9rem; }
+    .order-info td:first-child { color: #666; width: 140px; }
+    .order-info td:last-child { font-weight: 600; }
+    .btn { display: inline-block; background: #0d6efd; color: #fff; padding: 0.7rem 1.75rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin: 1.5rem 0; }
+    .footer { background: #f8f9fa; border-top: 1px solid #eee; padding: 1.25rem 2rem; text-align: center; font-size: 0.8rem; color: #999; }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="header">
+      <h1>&#128666; Order Status Update</h1>
+      <p>Your order #{{ order.order_number }} has been updated</p>
+    </div>
+    <div class="body">
+      <p>Hi <strong>{{ order.full_name }}</strong>,</p>
+      <p>We're writing to let you know that your order status has changed.</p>
+
+      <div class="status-box">
+        <div class="label">Status Update</div>
+        <div class="status-arrow">
+          <span class="status-badge badge-old">{{ old_status|capfirst }}</span>
+          <span class="arrow">&#8594;</span>
+          <span class="status-badge
+            {% if new_status == 'delivered' %}badge-delivered
+            {% elif new_status == 'shipped' %}badge-shipped
+            {% elif new_status == 'cancelled' %}badge-cancelled
+            {% else %}badge-new{% endif %}">
+            {{ new_status|capfirst }}
+          </span>
+        </div>
+      </div>
+
+      <div class="order-info">
+        <table>
+          <tr>
+            <td>Order Number</td>
+            <td>{{ order.order_number }}</td>
+          </tr>
+          <tr>
+            <td>Order Date</td>
+            <td>{{ order.created_at|date:"F j, Y" }}</td>
+          </tr>
+          <tr>
+            <td>Items</td>
+            <td>{{ order.items.count }}</td>
+          </tr>
+          <tr>
+            <td>Total</td>
+            <td>${{ order.total }}</td>
+          </tr>
+        </table>
+      </div>
+
+      {% if new_status == 'shipped' %}
+      <p>&#128230; Your order is on its way! You will receive it within 3-7 business days.</p>
+      {% elif new_status == 'delivered' %}
+      <p>&#127881; Your order has been delivered! We hope you enjoy your purchase.</p>
+      {% elif new_status == 'cancelled' %}
+      <p>Your order has been cancelled. If you did not request this, please contact our support team.</p>
+      {% endif %}
+
+      <center>
+        <a href="http://localhost:8000/orders/track/{{ order.order_number }}/" class="btn">Track Order</a>
+      </center>
+    </div>
+    <div class="footer">
+      &copy; 2026 ShopHub &mdash; Questions? Email us at support@shophub.com
+    </div>
+  </div>
+</body>
+</html>

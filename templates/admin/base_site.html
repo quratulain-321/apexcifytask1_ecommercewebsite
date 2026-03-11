@@ -1,0 +1,355 @@
+{% extends "admin/base.html" %}
+{% load i18n static %}
+
+{% block title %}{{ title }} | ShopHub Admin{% endblock %}
+
+{% block extrahead %}
+<style>
+    :root {
+        --primary-bg: #ffffff;
+        --header-bg: #1a365d;
+        --text-dark: #2d3748;
+        --accent-orange: #ff8c42;
+        --card-bg: #f5f5f5;
+        --border-color: #e2e8f0;
+        --hover-orange: #ff7620;
+    }
+    
+    /* General styling */
+    body {
+        background-color: var(--primary-bg);
+        color: var(--text-dark);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        padding: 0;
+        margin: 0;
+    }
+    
+    /* Header */
+    #header {
+        background-color: var(--header-bg);
+        color: white;
+        padding: 2rem;
+        margin-bottom: 0;
+    }
+    
+    #header h1 {
+        margin: 0;
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: white;
+    }
+    
+    #header h1 a {
+        color: white;
+        text-decoration: none;
+    }
+    
+    #header h1 a:hover {
+        color: var(--accent-orange);
+        text-decoration: none;
+    }
+    
+    /* User tools */
+    #user-tools {
+        background-color: var(--header-bg);
+        color: white;
+        padding: 1rem 2rem;
+        border-bottom: 3px solid var(--accent-orange);
+        text-align: right;
+    }
+    
+    #user-tools a {
+        color: white;
+        text-decoration: none;
+        margin: 0 1rem;
+    }
+    
+    #user-tools a:hover {
+        color: var(--accent-orange);
+        text-decoration: underline;
+    }
+    
+    /* Navigation sidebar */
+    #nav-sidebar {
+        background-color: var(--primary-bg);
+        border-right: 1px solid var(--border-color);
+    }
+    
+    .module h2 {
+        background-color: var(--header-bg);
+        color: white;
+        margin: 2rem 0 1rem 0;
+        padding: 1rem;
+        font-size: 1rem;
+        font-weight: 600;
+        border: none;
+        border-radius: 4px;
+    }
+    
+    .module ul li a {
+        color: var(--text-dark);
+        text-decoration: none;
+        display: block;
+        padding: 0.75rem 1rem;
+        border-left: 3px solid transparent;
+    }
+    
+    .module ul li a:hover {
+        background-color: var(--card-bg);
+        border-left-color: var(--accent-orange);
+        color: var(--accent-orange);
+    }
+    
+    /* Main content area */
+    #content {
+        background-color: var(--primary-bg);
+        padding: 2rem;
+    }
+    
+    #content h1, #content h2 {
+        color: var(--header-bg);
+    }
+    
+    /* Forms */
+    .fieldBox, fieldset {
+        background-color: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .fieldBox h2, fieldset h2 {
+        color: var(--header-bg);
+        font-size: 1.1rem;
+        margin-top: 0;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid var(--accent-orange);
+    }
+    
+    label {
+        color: var(--text-dark);
+        font-weight: 500;
+    }
+    
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    input[type="date"],
+    input[type="time"],
+    input[type="search"],
+    textarea,
+    select {
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+        padding: 0.75rem;
+        font-size: 0.95rem;
+        color: var(--text-dark);
+        background-color: white;
+    }
+    
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    input[type="password"]:focus,
+    input[type="number"]:focus,
+    input[type="date"]:focus,
+    input[type="time"]:focus,
+    input[type="search"]:focus,
+    textarea:focus,
+    select:focus {
+        outline: none;
+        border-color: var(--accent-orange);
+        box-shadow: 0 0 0 3px rgba(255, 140, 66, 0.15);
+    }
+    
+    /* Buttons */
+    input[type="submit"],
+    input[type="button"],
+    .button {
+        background-color: var(--accent-orange);
+        color: white;
+        border: none;
+        border-radius: 4px;
+        padding: 0.75rem 1.5rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+    }
+    
+    input[type="submit"]:hover,
+    input[type="button"]:hover,
+    .button:hover {
+        background-color: var(--hover-orange);
+    }
+    
+    .delete-row input[type="submit"],
+    .delete-row .button {
+        background-color: #e53e3e;
+    }
+    
+    .delete-row input[type="submit"]:hover,
+    .delete-row .button:hover {
+        background-color: #c53030;
+    }
+    
+    /* Tables */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: white;
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+        overflow: hidden;
+    }
+    
+    thead {
+        background-color: var(--header-bg);
+        color: white;
+    }
+    
+    thead th {
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+    }
+    
+    tbody td {
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid var(--border-color);
+        color: var(--text-dark);
+    }
+    
+    tbody tr:hover {
+        background-color: var(--card-bg);
+    }
+    
+    tbody tr.selected {
+        background-color: rgba(255, 140, 66, 0.1);
+    }
+    
+    /* Search form */
+    #toolbar {
+        background-color: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    #toolbar form input[type="search"] {
+        border-color: var(--border-color);
+    }
+    
+    #toolbar form input[type="submit"] {
+        background-color: var(--accent-orange);
+    }
+    
+    /* Filter sidebar */
+    #changelist-filter {
+        background-color: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+        padding: 1.5rem;
+    }
+    
+    #changelist-filter h2 {
+        color: var(--header-bg);
+        border-bottom: 2px solid var(--accent-orange);
+        padding-bottom: 1rem;
+    }
+    
+    #changelist-filter ul li a {
+        color: var(--text-dark);
+    }
+    
+    #changelist-filter ul li a:hover {
+        color: var(--accent-orange);
+    }
+    
+    /* Error messages */
+    .errorlist {
+        background-color: #fee;
+        border: 1px solid #fcc;
+        border-radius: 4px;
+        color: #c00;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+        list-style: none;
+    }
+    
+    .errorlist li {
+        margin-bottom: 0.5rem;
+    }
+    
+    /* Help text */
+    .help-text {
+        font-size: 0.85rem;
+        color: #666;
+        margin-top: 0.5rem;
+    }
+    
+    /* Pagination */
+    .pagination {
+        margin: 2rem 0;
+        text-align: center;
+    }
+    
+    .pagination a {
+        background-color: var(--card-bg);
+        border: 1px solid var(--border-color);
+        color: var(--text-dark);
+        padding: 0.5rem 0.75rem;
+        margin: 0 0.25rem;
+        border-radius: 4px;
+        text-decoration: none;
+    }
+    
+    .pagination a:hover {
+        background-color: var(--accent-orange);
+        color: white;
+    }
+    
+    .pagination .this-page {
+        background-color: var(--header-bg);
+        color: white;
+        padding: 0.5rem 0.75rem;
+        margin: 0 0.25rem;
+        border: 1px solid var(--header-bg);
+        border-radius: 4px;
+    }
+    
+    /* Submit row */
+    .submit-row {
+        background-color: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+        padding: 1.5rem;
+        margin-top: 2rem;
+        text-align: right;
+    }
+    
+    .submit-row input,
+    .submit-row .button {
+        margin-left: 0.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block branding %}
+<div id="header">
+    <h1><a href="{% url 'admin:index' %}">ShopHub Administration</a></h1>
+</div>
+{% endblock %}
+
+{% block nav-global %}
+{% if user.is_active and user.is_staff %}
+<div id="user-tools">
+    {% trans 'Welcome,' %} <strong>{{ user.get_full_name|default:user.username }}</strong>
+    {% if site_url %} | <a href="{{ site_url }}">{% trans 'View Site' %}</a>{% endif %}
+    {% if user.has_usable_password %} | <a href="{% url 'admin:password_change' %}">{% trans 'Change Password' %}</a>{% endif %}
+    | <a href="{% url 'admin:logout' %}">{% trans 'Log Out' %}</a>
+</div>
+{% endif %}
+{% endblock %}

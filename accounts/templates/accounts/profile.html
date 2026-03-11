@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile - ShopHub{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-body text-center">
+                {% if user.avatar %}
+                <img src="{{ user.avatar.url }}" class="rounded-circle mb-3" width="120" height="120" style="object-fit:cover;">
+                {% else %}
+                <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width:120px;height:120px;font-size:2.5rem;">
+                    {{ user.username|first|upper }}
+                </div>
+                {% endif %}
+                <h4>{{ user.get_full_name|default:user.username }}</h4>
+                <p class="text-muted">{{ user.email }}</p>
+                <span class="badge bg-{{ user.role|default:'secondary' }}">
+                    {% if user.is_vendor %}Vendor{% elif user.is_superuser %}Admin{% else %}Customer{% endif %}
+                </span>
+                <div class="mt-3">
+                    <a href="{% url 'accounts:profile_edit' %}" class="btn btn-outline-primary btn-sm">Edit Profile</a>
+                </div>
+            </div>
+        </div>
+
+        {% if vendor_profile %}
+        <div class="card shadow-sm mt-3">
+            <div class="card-body">
+                <h5>Store Info</h5>
+                <p><strong>{{ vendor_profile.store_name }}</strong></p>
+                <p class="text-muted">{{ vendor_profile.store_description|truncatechars:100 }}</p>
+                <span class="badge {% if vendor_profile.is_approved %}bg-success{% else %}bg-warning{% endif %}">
+                    {% if vendor_profile.is_approved %}Approved{% else %}Pending Approval{% endif %}
+                </span>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Account Details</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-6 mb-3">
+                        <label class="text-muted small">Username</label>
+                        <p>{{ user.username }}</p>
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <label class="text-muted small">Email</label>
+                        <p>{{ user.email }}</p>
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <label class="text-muted small">Phone</label>
+                        <p>{{ user.phone_number|default:"Not set" }}</p>
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <label class="text-muted small">Member Since</label>
+                        <p>{{ user.date_joined|date:"M d, Y" }}</p>
+                    </div>
+                </div>
+                {% if user.address %}
+                <div>
+                    <label class="text-muted small">Address</label>
+                    <p>{{ user.address }}<br>{{ user.city }}{% if user.state %}, {{ user.state }}{% endif %} {{ user.zip_code }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if orders %}
+        <div class="card shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Recent Orders</h5>
+                <a href="{% url 'orders:order_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Order #</th>
+                                <th>Date</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in orders %}
+                            <tr>
+                                <td><a href="{% url 'orders:order_detail' order.order_number %}">{{ order.order_number }}</a></td>
+                                <td>{{ order.created_at|date:"M d, Y" }}</td>
+                                <td>${{ order.total }}</td>
+                                <td><span class="badge bg-info">{{ order.get_status_display }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

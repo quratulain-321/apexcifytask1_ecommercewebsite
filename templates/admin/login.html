@@ -1,0 +1,185 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}{% trans 'Log in' %} | ShopHub Admin{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+    body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #1a365d 0%, #2d5a8a 100%);
+        padding: 1rem;
+    }
+    
+    #header {
+        display: none;
+    }
+    
+    #user-tools {
+        display: none;
+    }
+    
+    #content {
+        width: 100%;
+        max-width: 400px;
+        padding: 0;
+        background: none;
+    }
+    
+    .login-container {
+        background-color: white;
+        border-radius: 8px;
+        box-shadow: 0 10px 40px rgba(26, 54, 93, 0.3);
+        padding: 3rem 2.5rem;
+    }
+    
+    .login-container h1 {
+        text-align: center;
+        color: #1a365d;
+        font-size: 1.75rem;
+        margin-bottom: 2rem;
+    }
+    
+    .login-container form {
+        margin: 0;
+    }
+    
+    .form-row {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-row label {
+        display: block;
+        color: #2d3748;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+    }
+    
+    .form-row input {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #e2e8f0;
+        border-radius: 4px;
+        font-size: 1rem;
+        color: #2d3748;
+        box-sizing: border-box;
+    }
+    
+    .form-row input:focus {
+        outline: none;
+        border-color: #ff8c42;
+        box-shadow: 0 0 0 3px rgba(255, 140, 66, 0.15);
+    }
+    
+    .submit-row {
+        margin-top: 2rem;
+        text-align: center;
+        border: none;
+        background: none;
+        padding: 0;
+    }
+    
+    .submit-row input[type="submit"] {
+        width: 100%;
+        padding: 0.75rem;
+        background-color: #ff8c42;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+    }
+    
+    .submit-row input[type="submit"]:hover {
+        background-color: #ff7620;
+    }
+    
+    .errorlist {
+        background-color: #fee;
+        border: 1px solid #fcc;
+        border-radius: 4px;
+        color: #c00;
+        list-style: none;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .errorlist li {
+        margin-bottom: 0.5rem;
+    }
+    
+    .errorlist li:last-child {
+        margin-bottom: 0;
+    }
+</style>
+{% endblock %}
+
+{% block content_title %}{% endblock %}
+
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    {% if form.errors and not form.non_field_errors %}
+    <div class="errorlist">
+        <strong>{% trans "Please correct the error below." %}</strong>
+    </div>
+    {% endif %}
+
+    {% if form.non_field_errors %}
+    <div class="errorlist">
+        {% for error in form.non_field_errors %}
+        <li>{{ error }}</li>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <h1>ShopHub Admin</h1>
+
+    {% if user.is_authenticated %}
+    <div class="errorlist">
+        <strong>{% trans "You are already logged in." %}</strong>
+    </div>
+    {% endif %}
+
+    <form method="post" action="{{ app_path }}">
+        {% csrf_token %}
+        
+        <div class="form-row">
+            {{ form.username.label_tag }}
+            {{ form.username }}
+            {% if form.username.errors %}
+            <div class="errorlist">
+                {% for error in form.username.errors %}
+                <li>{{ error }}</li>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="form-row">
+            {{ form.password.label_tag }}
+            {{ form.password }}
+            {% if form.password.errors %}
+            <div class="errorlist">
+                {% for error in form.password.errors %}
+                <li>{{ error }}</li>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
+        <input type="hidden" name="next" value="{{ next }}" />
+        
+        <div class="submit-row">
+            <input type="submit" value="{% trans 'Log in' %}" />
+        </div>
+    </form>
+</div>
+{% endblock %}

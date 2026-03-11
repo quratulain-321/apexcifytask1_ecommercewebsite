@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome to ShopHub!</title>
+  <style>
+    body { margin: 0; padding: 0; background: #f5f7fa; font-family: 'Segoe UI', sans-serif; }
+    .wrapper { max-width: 600px; margin: 2rem auto; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 16px rgba(0,0,0,0.08); }
+    .header { background: linear-gradient(135deg, #0d6efd 0%, #084298 100%); color: #fff; padding: 3rem 2rem; text-align: center; }
+    .header h1 { margin: 0; font-size: 2rem; }
+    .header p { margin: 0.75rem 0 0; opacity: 0.9; font-size: 1.1rem; }
+    .body { padding: 2.5rem 2rem; }
+    .body h2 { color: #212529; font-size: 1.25rem; margin-top: 0; }
+    .features { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 2rem 0; }
+    .feature { background: #f8f9fa; border-radius: 8px; padding: 1.25rem; text-align: center; }
+    .feature .icon { font-size: 2rem; margin-bottom: 0.5rem; }
+    .feature h3 { font-size: 0.9rem; margin: 0 0 0.25rem; color: #212529; }
+    .feature p { font-size: 0.8rem; color: #6c757d; margin: 0; }
+    .btn { display: inline-block; background: #0d6efd; color: #fff; padding: 0.85rem 2rem; border-radius: 6px; text-decoration: none; font-weight: 700; font-size: 1rem; }
+    .btn-outline { background: transparent; border: 2px solid #0d6efd; color: #0d6efd; margin-left: 1rem; }
+    .divider { border: none; border-top: 1px solid #eee; margin: 2rem 0; }
+    .footer { background: #f8f9fa; border-top: 1px solid #eee; padding: 1.25rem 2rem; text-align: center; font-size: 0.8rem; color: #999; }
+    @media (max-width: 480px) {
+      .features { grid-template-columns: 1fr; }
+      .btn-outline { margin-left: 0; margin-top: 0.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="header">
+      <h1>&#127881; Welcome to ShopHub!</h1>
+      <p>Your multi-vendor marketplace is ready</p>
+    </div>
+    <div class="body">
+      <h2>Hi {{ user.username }}, you're in!</h2>
+      <p>Thank you for joining ShopHub. Your account has been created successfully and you're ready to start shopping from hundreds of trusted vendors.</p>
+
+      <div class="features">
+        <div class="feature">
+          <div class="icon">&#128722;</div>
+          <h3>Shop Products</h3>
+          <p>Browse thousands of products across all categories</p>
+        </div>
+        <div class="feature">
+          <div class="icon">&#128666;</div>
+          <h3>Track Orders</h3>
+          <p>Real-time order tracking from purchase to delivery</p>
+        </div>
+        <div class="feature">
+          <div class="icon">&#11088;</div>
+          <h3>Leave Reviews</h3>
+          <p>Share your experience and help others shop smarter</p>
+        </div>
+        <div class="feature">
+          <div class="icon">&#128店;</div>
+          <h3>Sell Products</h3>
+          <p>Become a vendor and reach thousands of customers</p>
+        </div>
+      </div>
+
+      <center>
+        <a href="http://localhost:8000/products/" class="btn">Start Shopping</a>
+        <a href="http://localhost:8000/accounts/register/vendor/" class="btn btn-outline">Become a Vendor</a>
+      </center>
+
+      <hr class="divider">
+
+      <p style="font-size: 0.85rem; color: #6c757d;">
+        Your account details:<br>
+        <strong>Email:</strong> {{ user.email }}<br>
+        <strong>Username:</strong> {{ user.username }}
+      </p>
+    </div>
+    <div class="footer">
+      &copy; 2026 ShopHub &mdash; Questions? <a href="mailto:support@shophub.com" style="color: #0d6efd;">support@shophub.com</a>
+    </div>
+  </div>
+</body>
+</html>

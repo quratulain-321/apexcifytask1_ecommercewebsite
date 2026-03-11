@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}Track Order {{ order.order_number }} - ShopHub{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'orders:order_list' %}">My Orders</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'orders:order_detail' order.order_number %}">{{ order.order_number }}</a></li>
+        <li class="breadcrumb-item active">Tracking</li>
+    </ol>
+</nav>
+
+<h2 class="mb-4">Order Tracking - {{ order.order_number }}</h2>
+
+<!-- Status Progress Bar -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        {% with status_list="pending,confirmed,processing,shipped,delivered" %}
+        {% with current=order.status %}
+        <div class="d-flex justify-content-between position-relative mb-3 order-progress-container">
+            <div class="progress position-absolute w-100" style="height: 4px; top: 15px; z-index: 0;">
+                <div class="progress-bar bg-primary" role="progressbar"
+                     style="width: {% if current == 'pending' %}0{% elif current == 'confirmed' %}25{% elif current == 'processing' %}50{% elif current == 'shipped' %}75{% elif current == 'delivered' %}100{% else %}0{% endif %}%">
+                </div>
+            </div>
+            {% for s in "pending,confirmed,processing,shipped,delivered"|split:"," %}
+            <div class="text-center position-relative" style="z-index: 1;">
+                <div class="rounded-circle d-inline-flex align-items-center justify-content-center
+                    {% if s == current or forloop.counter <= status_list|split:',,'|length %}bg-primary text-white{% else %}bg-light text-muted{% endif %}"
+                    style="width: 35px; height: 35px;">
+                    {% if s == 'pending' %}<i class="bi bi-clock"></i>
+                    {% elif s == 'confirmed' %}<i class="bi bi-check"></i>
+                    {% elif s == 'processing' %}<i class="bi bi-gear"></i>
+                    {% elif s == 'shipped' %}<i class="bi bi-truck"></i>
+                    {% elif s == 'delivered' %}<i class="bi bi-check-circle"></i>
+                    {% endif %}
+                </div>
+                <div class="small mt-1">{{ s|title }}</div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endwith %}
+        {% endwith %}
+
+        {% if order.status == 'cancelled' %}
+        <div class="alert alert-danger text-center mb-0">
+            <i class="bi bi-x-circle"></i> This order has been cancelled.
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Status History Timeline -->
+<div class="card shadow-sm">
+    <div class="card-header"><h5 class="mb-0">Status History</h5></div>
+    <div class="card-body">
+        {% if history %}
+        <div class="timeline">
+            {% for entry in history %}
+            <div class="d-flex mb-3">
+                <div class="me-3 text-center" style="min-width: 50px;">
+                    <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center" style="width:30px;height:30px;">
+                        <i class="bi bi-check"></i>
+                    </div>
+                    {% if not forloop.last %}
+                    <div class="border-start border-2 mx-auto" style="height:30px;width:0;"></div>
+                    {% endif %}
+                </div>
+                <div>
+                    <strong>{{ entry.get_status_display }}</strong>
+                    {% if entry.note %}<br><span class="text-muted">{{ entry.note }}</span>{% endif %}
+                    <br><small class="text-muted">{{ entry.created_at|date:"M d, Y H:i" }}
+                    {% if entry.changed_by %} by {{ entry.changed_by.username }}{% endif %}</small>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted">No status updates yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

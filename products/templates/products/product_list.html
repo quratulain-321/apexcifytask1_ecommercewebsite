@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}
+{% if search_query %}Search: {{ search_query }}{% elif current_category_obj %}{{ current_category_obj.name }}{% else %}All Products{% endif %} - ShopHub
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Sidebar Filters -->
+    <div class="col-lg-3 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Filters</h5>
+                <form method="GET" action="{% url 'products:product_list' %}">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Category</label>
+                        {% for cat in categories %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="category" value="{{ cat.slug }}"
+                                   id="cat-{{ cat.slug }}" {% if current_category == cat.slug or current_category_obj.slug == cat.slug %}checked{% endif %}>
+                            <label class="form-check-label" for="cat-{{ cat.slug }}">{{ cat.name }}</label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Price Range</label>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <input type="number" class="form-control form-control-sm" name="min_price" placeholder="Min" value="{{ min_price }}">
+                            </div>
+                            <div class="col-6">
+                                <input type="number" class="form-control form-control-sm" name="max_price" placeholder="Max" value="{{ max_price }}">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Sort By</label>
+                        <select name="sort" class="form-select form-select-sm">
+                            <option value="">Default</option>
+                            <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Newest</option>
+                            <option value="price_low" {% if current_sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+                            <option value="price_high" {% if current_sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+                            <option value="name" {% if current_sort == 'name' %}selected{% endif %}>Name</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm w-100">Apply Filters</button>
+                    <a href="{% url 'products:product_list' %}" class="btn btn-outline-secondary btn-sm w-100 mt-2">Clear</a>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Grid -->
+    <div class="col-lg-9">
+        {% if search_query %}
+        <h4 class="mb-3">Search results for "{{ search_query }}"</h4>
+        {% elif current_category_obj %}
+        <h4 class="mb-3">{{ current_category_obj.name }}</h4>
+        {% else %}
+        <h4 class="mb-3">All Products</h4>
+        {% endif %}
+
+        {% if products %}
+        <div class="row g-3">
+            {% for product in products %}
+            {% include 'products/_product_card.html' %}
+            {% endfor %}
+        </div>
+        {% include 'includes/pagination.html' %}
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-search fs-1 text-muted"></i>
+            <p class="text-muted mt-3">No products found.</p>
+            <a href="{% url 'products:product_list' %}" class="btn btn-primary">Browse All Products</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

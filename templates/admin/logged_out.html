@@ -1,0 +1,53 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block title %}{% trans 'Logged out' %} | ShopHub Admin{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+    #content {
+        max-width: 500px;
+        margin: 2rem auto;
+    }
+    
+    .logout-message {
+        background-color: #f5f5f5;
+        border: 1px solid #e2e8f0;
+        border-radius: 4px;
+        padding: 2rem;
+        text-align: center;
+    }
+    
+    .logout-message h1 {
+        color: #1a365d;
+        margin-bottom: 1rem;
+    }
+    
+    .logout-message p {
+        color: #2d3748;
+        margin-bottom: 1.5rem;
+    }
+    
+    .logout-message a {
+        background-color: #ff8c42;
+        color: white;
+        padding: 0.75rem 1.5rem;
+        text-decoration: none;
+        border-radius: 4px;
+        display: inline-block;
+    }
+    
+    .logout-message a:hover {
+        background-color: #ff7620;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="logout-message">
+    <h1>{% trans "Logged out" %}</h1>
+    <p>{% trans "You have been successfully logged out. Thank you for using ShopHub!" %}</p>
+    <a href="{% url 'admin:login' %}">{% trans "Log in again" %}</a>
+</div>
+{% endblock %}

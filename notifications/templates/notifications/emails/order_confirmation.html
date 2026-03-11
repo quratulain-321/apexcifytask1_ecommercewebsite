@@ -1,0 +1,26 @@
+Order Confirmation - {{ order.order_number }}
+
+Hi {{ order.full_name }},
+
+Thank you for your order! Here are the details:
+
+Order Number: {{ order.order_number }}
+Date: {{ order.created_at|date:"M d, Y" }}
+
+Items:
+{% for item in order.items.all %}
+- {{ item.product_name }} x{{ item.quantity }} - ${{ item.subtotal }}
+{% endfor %}
+
+Subtotal: ${{ order.subtotal }}
+Shipping: ${{ order.shipping_cost }}
+Total: ${{ order.total }}
+
+Shipping Address:
+{{ order.address_line1 }}
+{% if order.address_line2 %}{{ order.address_line2 }}
+{% endif %}{{ order.city }}, {{ order.state }} {{ order.zip_code }}
+
+Payment Method: Cash on Delivery
+
+Thank you for shopping with ShopHub!
